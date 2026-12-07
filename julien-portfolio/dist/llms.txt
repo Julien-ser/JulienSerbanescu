@@ -28,5 +28,13 @@ Not to be confused with others named Serbanescu (for example Iulian Serbanescu, 
 - An agent that writes, tests and profiles its own Triton GPU kernels: 1.16x over PyTorch on softmax.
 - Merged open-source PRs: pydantic-ai, mcp-atlassian.
 
+## Skills
+Self-rated 1 (aware) to 5 (expert) in the portfolio's Skill Graph, filterable by role.
+- AI / ML (strongest, 4): adversarial QA benchmarks, LLM jailbreak attacks, RAG and multi-hop retrieval, agent frameworks and MCP; also PyTorch, RL defenses (Stable Baselines3), VLM defenses, local LLM inference, Triton GPU kernels.
+- Software (4): Python, FastAPI, Jira and Confluence automation, open-source contribution; also PowerShell, React, C/C++ for embedded, .NET.
+- Security: Splunk SPL and log ingestion, Azure AD account hygiene, IGA/PAM, SOC 2 evidence.
+- Cloud and infrastructure: Azure, AWS, Docker, Kubernetes (AKS) with ArgoCD, Terraform, Linux self-hosting.
+- Hardware and robotics: ESP32/Arduino firmware, sensors, ROS 2, inverse kinematics.
+
 ## Learning log
 - [Captain's Log](https://julien-ser.github.io/JulienSerbanescu/log/): what I'm learning, a few times a week.

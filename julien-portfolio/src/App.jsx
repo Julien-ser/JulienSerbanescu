@@ -83,6 +83,11 @@ const APPS = {
     title: 'Projects',
     component: 'ProjectsApp',
   },
+  skills: {
+    id: 'skills',
+    title: 'Skill Graph',
+    component: 'SkillsApp',
+  },
   opensource: {
     id: 'opensource',
     title: 'Open Source',
@@ -537,7 +542,7 @@ function App() {
           type: 'output',
           text:
             'Commands:\n' +
-            '  open <app>   - open an app window (about, log, experience, research, projects, opensource, robots, competitions, organizations, certificates, contact, terminal)\n' +
+            '  open <app>   - open an app window (about, log, experience, research, projects, skills, opensource, robots, competitions, organizations, certificates, contact, terminal)\n' +
             '  close <app>  - close a window\n' +
             '  list         - list open windows\n' +
             '  clear        - clear terminal\n' +
@@ -613,6 +618,8 @@ function App() {
             setSelectedProjectId={setSelectedProjectId}
           />
         );
+      case 'skills':
+        return <SkillsApp />;
       case 'opensource':
         return <OpenSourceApp />;
       case 'robots':
@@ -903,12 +910,268 @@ function OpenSourceApp() {
   );
 }
 
+// ===================== Skill Graph ====================
+
+// Self-rated: 1 Aware, 2 Working, 3 Proficient, 4 Advanced, 5 Expert.
+// `at` = where it was used (keys of SKILL_SOURCES). Edit levels here; everything else derives.
+const SKILL_LEVELS = ['', 'Aware', 'Working', 'Proficient', 'Advanced', 'Expert'];
+const SKILL_SOURCES = {
+  coop: 'Co-operators',
+  csl: 'Cyber Science Lab',
+  usra: 'NSERC USRA',
+  athena: 'AthenaGuard',
+  oss: 'Open source',
+  proj: 'Projects',
+};
+const SKILL_TREE = [
+  { discipline: 'AI / ML', groups: [
+    { name: 'LLM robustness', skills: [
+      ['Adversarial QA benchmarks', 4, ['usra']],
+      ['Jailbreak attacks', 4, ['csl']],
+      ['RL defenses (SB3, Gymnasium)', 3, ['csl']],
+      ['VLM defenses (BLIP-2, LLaVA)', 3, ['csl']],
+    ]},
+    { name: 'Retrieval & NLP', skills: [
+      ['RAG / multi-hop retrieval', 4, ['usra', 'proj']],
+      ['Dataset generation (spaCy, NLTK)', 3, ['usra']],
+      ['Multi-task learning', 3, ['usra']],
+      ['Knowledge-graph embeddings', 2, ['usra']],
+    ]},
+    { name: 'Models & serving', skills: [
+      ['PyTorch', 3, ['csl', 'proj']],
+      ['scikit-learn classifiers', 3, ['coop', 'athena']],
+      ['Local LLM inference', 3, ['proj']],
+      ['ONNX serving', 2, ['csl']],
+      ['MLflow tracking', 2, ['coop']],
+      ['Triton GPU kernels', 2, ['proj']],
+    ]},
+    { name: 'Agents', skills: [
+      ['Agent frameworks & MCP', 4, ['oss', 'proj']],
+      ['Agentic eval loops', 3, ['proj']],
+    ]},
+  ]},
+  { discipline: 'Security', groups: [
+    { name: 'Detection', skills: [
+      ['Splunk SPL & ingestion', 3, ['coop']],
+      ['Phishing detection models', 2, ['athena']],
+    ]},
+    { name: 'Identity & audit', skills: [
+      ['Azure AD hygiene', 3, ['coop']],
+      ['IGA / PAM', 2, ['coop']],
+      ['SOC 2 evidence', 2, ['coop']],
+    ]},
+  ]},
+  { discipline: 'Cloud & Infra', groups: [
+    { name: 'Platforms', skills: [
+      ['Azure', 3, ['coop']],
+      ['AWS', 2, ['coop']],
+      ['Linux self-hosting', 3, ['proj']],
+    ]},
+    { name: 'Delivery', skills: [
+      ['Docker', 3, ['coop', 'proj']],
+      ['Kubernetes (AKS) + ArgoCD', 2, ['coop']],
+      ['Terraform', 2, ['coop']],
+      ['PostgreSQL migrations', 2, ['coop']],
+    ]},
+  ]},
+  { discipline: 'Software', groups: [
+    { name: 'Languages', skills: [
+      ['Python', 4, ['coop', 'csl', 'usra', 'athena', 'oss', 'proj']],
+      ['PowerShell', 3, ['coop']],
+      ['JavaScript / React', 3, ['proj']],
+      ['C / C++ (embedded)', 3, ['proj']],
+      ['.NET', 2, ['coop']],
+    ]},
+    { name: 'Services & tooling', skills: [
+      ['FastAPI', 4, ['coop', 'csl']],
+      ['Jira / Confluence automation', 4, ['coop']],
+      ['Git & OSS review workflow', 4, ['oss']],
+      ['ServiceNow & Graph API', 3, ['coop']],
+      ['Flask', 2, ['athena']],
+      ['Flutter', 1, ['athena']],
+    ]},
+  ]},
+  { discipline: 'Hardware & Robotics', groups: [
+    { name: 'Embedded', skills: [
+      ['ESP32 / Arduino firmware', 4, ['proj']],
+      ['Sensors (EMG, RFID, encoders)', 3, ['proj']],
+      ['SPI displays & device trees', 2, ['proj']],
+    ]},
+    { name: 'Robotics', skills: [
+      ['ROS 2', 3, ['proj']],
+      ['Inverse kinematics', 2, ['proj']],
+      ['Industrial arms (ABB IRB-120)', 2, ['proj']],
+    ]},
+  ]},
+];
+
+function SkillPips({ level }) {
+  return (
+    <span className="skill-pips" aria-label={`Level ${level} of 5: ${SKILL_LEVELS[level]}`}>
+      {[1, 2, 3, 4, 5].map((i) => <span key={i} className={i <= level ? 'on' : ''} />)}
+    </span>
+  );
+}
+
+const DISCIPLINE_COLORS = ['#e3bd6a', '#d9665a', '#5b9bd5', '#6fbf8a', '#b48ad8'];
+
+// Radial tree: leaves spaced evenly around the circle (with a gap between disciplines),
+// each parent sits at the mean angle of its children.
+function layoutSkillGraph() {
+  const R = [0, 95, 190, 285];
+  const leafCount = SKILL_TREE.reduce((n, d) => n + d.groups.reduce((m, g) => m + g.skills.length, 0), 0);
+  const gap = 1.5; // empty leaf slots between disciplines
+  const step = (2 * Math.PI) / (leafCount + gap * SKILL_TREE.length);
+  const pt = (a, r) => [Math.cos(a - Math.PI / 2) * r, Math.sin(a - Math.PI / 2) * r];
+  let slot = 0;
+  const nodes = []; const links = [];
+  SKILL_TREE.forEach((d, di) => {
+    const color = DISCIPLINE_COLORS[di];
+    const groupNodes = d.groups.map((g) => {
+      const leaves = g.skills.map(([name, level, at]) => ({ name, level, at, color, depth: 3, a: (slot++ + 0.5) * step }));
+      const a = leaves.reduce((t, l) => t + l.a, 0) / leaves.length;
+      return { name: g.name, color, depth: 2, a, leaves };
+    });
+    slot += gap;
+    const disc = { name: d.discipline, color, depth: 1, a: groupNodes.reduce((t, g) => t + g.a, 0) / groupNodes.length };
+    nodes.push(disc);
+    links.push({ from: { a: disc.a, depth: 0 }, to: disc, color, at: groupNodes.flatMap((g) => g.leaves.flatMap((l) => l.at)) });
+    groupNodes.forEach((g) => {
+      nodes.push(g);
+      links.push({ from: disc, to: g, color, at: g.leaves.flatMap((l) => l.at) });
+      g.leaves.forEach((l) => { nodes.push(l); links.push({ from: g, to: l, color, at: l.at }); });
+    });
+  });
+  const path = ({ from, to }) => {
+    const rm = (R[from.depth] + R[to.depth]) / 2;
+    const [x0, y0] = pt(from.a, R[from.depth]); const [x1, y1] = pt(from.a, rm);
+    const [x2, y2] = pt(to.a, rm); const [x3, y3] = pt(to.a, R[to.depth]);
+    return `M${x0},${y0}C${x1},${y1} ${x2},${y2} ${x3},${y3}`;
+  };
+  return { nodes: nodes.map((n) => ({ ...n, xy: pt(n.a, R[n.depth]) })), links: links.map((l) => ({ ...l, d: path(l) })) };
+}
+const SKILL_GRAPH = layoutSkillGraph();
+
+function SkillGraph({ used }) {
+  const [hover, setHover] = useState(null);
+  return (
+    <div className="skill-graph">
+      <svg viewBox="-500 -500 1000 1000" role="img" aria-label="Radial skill graph: five disciplines branching into sub-skills, sized by self-rated level">
+        {SKILL_GRAPH.links.map((l, i) => (
+          <path key={i} d={l.d} stroke={l.color} className={used(l.at) ? 'sg-link' : 'sg-link dim'} />
+        ))}
+        {SKILL_GRAPH.nodes.map((n) => {
+          const [x, y] = n.xy;
+          if (n.depth < 3) {
+            const r = n.depth === 1 ? 9 : 6;
+            return (
+              <g key={n.name} className="sg-node">
+                <circle cx={x} cy={y} r={r} fill={n.color} />
+                <text x={x} y={y - r - 6} textAnchor="middle" className={n.depth === 1 ? 'sg-disc' : 'sg-group'}>{n.name}</text>
+              </g>
+            );
+          }
+          const deg = (n.a * 180) / Math.PI - 90;
+          const flip = n.a > Math.PI;
+          const on = used(n.at);
+          return (
+            <g key={n.name} className={on ? 'sg-leaf' : 'sg-leaf dim'} transform={`translate(${x},${y})`}
+              onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(null)}>
+              <title>{`${n.name}: Level ${n.level} (${SKILL_LEVELS[n.level]}) · ${n.at.map((k) => SKILL_SOURCES[k]).join(', ')}`}</title>
+              <circle r={2 + n.level * 1.4} fill={n.color} />
+              <text transform={`rotate(${flip ? deg + 180 : deg})`} x={flip ? -12 : 12} dy="0.32em" textAnchor={flip ? 'end' : 'start'}>{n.name}</text>
+            </g>
+          );
+        })}
+        <circle r="34" className="sg-root" />
+        <text textAnchor="middle" dy="0.35em" className="sg-root-label">Julien</text>
+      </svg>
+      <p className="skills-count sg-readout" aria-live="polite">
+        {hover ? `${hover.name} · Level ${hover.level} ${SKILL_LEVELS[hover.level]} · ${hover.at.map((k) => SKILL_SOURCES[k]).join(', ')}` : 'Dot size = level. Hover a skill for detail.'}
+      </p>
+    </div>
+  );
+}
+
+function SkillsApp() {
+  const [source, setSource] = useState('all');
+  const [view, setView] = useState('graph');
+  const used = (at) => source === 'all' || at.includes(source);
+
+  // Ranked view: strength = mean of a discipline's 3 strongest skills in the current filter,
+  // so a few Aware-level extras don't bury depth. Ties go to the broader discipline.
+  const ranked = SKILL_TREE.map(({ discipline, groups }) => {
+    const levels = groups.flatMap((g) => g.skills).filter(([, , at]) => used(at)).map(([, l]) => l).sort((a, b) => b - a);
+    const top = levels.slice(0, 3);
+    return { discipline, count: levels.length, avg: top.length ? top.reduce((a, b) => a + b, 0) / top.length : 0 };
+  }).sort((a, b) => b.avg - a.avg || b.count - a.count);
+  const total = SKILL_TREE.flatMap((d) => d.groups.flatMap((g) => g.skills)).filter(([, , at]) => used(at)).length;
+
+  return (
+    <div className="skills-app">
+      <h2 className="section-title">Skill Graph</h2>
+      <div className="section-divider"></div>
+      <p className="par">
+        Everything I work with, across five disciplines, self-rated 1 (Aware) to 5 (Expert). Pick a role to light up the skills I used there.
+      </p>
+
+      <div className="skills-controls">
+        <div className="skills-filter" role="group" aria-label="Filter by experience">
+          {[['all', 'All'], ...Object.entries(SKILL_SOURCES)].map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={source === key} onClick={() => setSource(key)}>{label}</button>
+          ))}
+        </div>
+        <div className="skills-filter" role="group" aria-label="View">
+          <button type="button" aria-pressed={view === 'graph'} onClick={() => setView('graph')}>Graph</button>
+          <button type="button" aria-pressed={view === 'tree'} onClick={() => setView('tree')}>List</button>
+          <button type="button" aria-pressed={view === 'ranked'} onClick={() => setView('ranked')}>Ranked</button>
+        </div>
+      </div>
+      <p className="skills-count">{total} skills{source === 'all' ? '' : ` used at ${SKILL_SOURCES[source]}`}</p>
+
+      {view === 'graph' && <SkillGraph used={used} />}
+      {view === 'tree' && (
+        <div className="skills-tree">
+          {SKILL_TREE.map(({ discipline, groups }) => (
+            <section key={discipline} className="skills-discipline">
+              <h3 className="job-title">{discipline}</h3>
+              {groups.map((g) => (
+                <div key={g.name} className="skills-group">
+                  <h4>{g.name}</h4>
+                  <ul>
+                    {g.skills.map(([name, level, at]) => (
+                      <li key={name} className={used(at) ? '' : 'dim'} title={at.map((k) => SKILL_SOURCES[k]).join(', ')}>
+                        <span>{name}</span><SkillPips level={level} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
+      {view === 'ranked' && (
+        <ul className="skills-ranked" aria-label="Disciplines ranked by the mean of their 3 strongest skills">
+          {ranked.map(({ discipline, avg, count }) => (
+            <li key={discipline}>
+              <span className="skills-ranked-name">{discipline}</span>
+              <span className="skills-bar"><span style={{ width: `${(avg / 5) * 100}%` }} /></span>
+              <span className="skills-ranked-val">{count ? avg.toFixed(1) : '–'} <small>({count} skills)</small></span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // ===================== Dev-board theme ====================
 
 // Silkscreen labels for the J1 pin header, short enough to fit one pin.
 const PIN_LABELS = {
   about: 'ABOUT', log: 'LOG', experience: 'EXP', research: 'RESEARCH',
-  projects: 'PROJECTS', opensource: 'OSS', robots: 'ROBOTS', competitions: 'COMPS',
+  projects: 'PROJECTS', skills: 'SKILLS', opensource: 'OSS', robots: 'ROBOTS', competitions: 'COMPS',
   organizations: 'ORGS', certificates: 'CERTS', contact: 'CONTACT', terminal: 'TERM',
 };
 
