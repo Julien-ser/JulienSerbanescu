@@ -832,6 +832,23 @@ const OSS_PRS = [
     learned: 'How an MCP server is layered, from tool registration and toolset gating down to fetcher mixins, and how to design read-only tools safely.',
   },
   {
+    id: '1647', repo: 'sooperset/mcp-atlassian', title: 'Tool schemas described the wrong text format',
+    role: 'Author', merged: 'Dec 2026',
+    url: 'https://github.com/sooperset/mcp-atlassian/pull/1647',
+    problem: 'With DISABLE_JIRA_MARKUP_TRANSLATION set, text reaches Jira verbatim and Server/DC stores wiki markup, but 7 write tools still told the model their fields were Markdown. The model wrote what the schema asked for, and literal Markdown landed in tickets.',
+    did: "Built the field descriptions through a _body_format() helper that switches on the setting, and moved the flag into one markup_translation_disabled() predicate shared by JiraConfig and the schemas so they cannot drift. Switched the update_issue worked example too, since examples are what models copy. Default output stays byte-identical to main. 8 regression tests, 7 of which fail on the old code. Fixed all 3 points of the maintainer's review before it merged.",
+    diagram: `flowchart TD
+    ENV["DISABLE_JIRA_MARKUP_TRANSLATION"] --> P["markup_translation_disabled()<br/>one shared predicate"]
+    P --> CFG["JiraConfig<br/>conversion layer"]
+    P --> SCH["_body_format()<br/>tool schema text"]
+    SCH --> D{flag set?}
+    D -->|no| MD["Markdown, unchanged"]
+    D -->|yes| WM["Server/DC: wiki markup<br/>Cloud: Markdown"]
+    MD --> LLM["LLM writes what<br/>the schema says"]
+    WM --> LLM`,
+    learned: "For an LLM tool, the schema description is part of the behaviour. Two code paths that must agree should read one predicate, with a test pinning them together.",
+  },
+  {
     id: '1481', repo: 'sooperset/mcp-atlassian', title: 'Cross-request credential validation cache',
     role: 'Co-author (from my #1423)', merged: 'Jul 2026',
     url: 'https://github.com/sooperset/mcp-atlassian/pull/1481',
@@ -877,7 +894,7 @@ function OpenSourceApp() {
       <h2 className="section-title">Open Source</h2>
       <div className="section-divider"></div>
       <p className="par">
-        5 merged pull requests to production AI-agent frameworks (pydantic-ai and mcp-atlassian). Below: how I ship them, then what each one changed.
+        6 merged pull requests to production AI-agent frameworks (pydantic-ai and mcp-atlassian). Below: how I ship them, then what each one changed.
       </p>
 
       <section className="oss-pipeline">
