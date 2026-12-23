@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can't Tell · Captain's Log · Julien Serbanescu</title><meta name="description" content="I turned a new deepfake-voice paper into a free page anyone can use. The most important answer it gives is &quot;can't tell&quot;.">
+<link rel="canonical" href="https://julien-ser.github.io/JulienSerbanescu/log/2026-12-20-cant-tell/"><link rel="icon" type="image/svg+xml" href="https://julien-ser.github.io/JulienSerbanescu/favicon.svg">
+<meta property="og:type" content="article"><meta property="og:url" content="https://julien-ser.github.io/JulienSerbanescu/log/2026-12-20-cant-tell/"><meta property="og:title" content="Can't Tell · Captain's Log · Julien Serbanescu">
+<meta property="og:description" content="I turned a new deepfake-voice paper into a free page anyone can use. The most important answer it gives is &quot;can't tell&quot;."><meta property="og:image" content="https://julien-ser.github.io/JulienSerbanescu/og-image.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=Space+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:dark}body{margin:0;background:#121715;color:#e8ebe5;font:17px/1.7 'IBM Plex Sans',system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}a{color:#e3bd6a}nav{font:13px 'Space Mono',monospace;display:flex;gap:18px;flex-wrap:wrap}
+h1{font:700 clamp(2rem,6vw,2.8rem)/1.1 'Chakra Petch',sans-serif;margin:28px 0 8px}h2{font:600 1.35rem 'Chakra Petch',sans-serif;margin:36px 0 8px}
+.meta{font:13px 'Space Mono',monospace;color:#b59a5c}img{max-width:100%;border-radius:4px}code,pre{font-family:'Space Mono',monospace;font-size:.85em;background:#0d100f;border-radius:3px}
+code{padding:1px 5px}pre{padding:14px;overflow:auto;white-space:pre-wrap}li{margin:6px 0}.list li{list-style:none;margin:0 0 22px}.list{padding:0}.list p{margin:4px 0;color:#c9cec9}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Can't Tell","datePublished":"2026-12-20","description":"I turned a new deepfake-voice paper into a free page anyone can use. The most important answer it gives is \"can't tell\".","author":{"@type":"Person","name":"Julien Serbanescu","url":"https://julien-ser.github.io/JulienSerbanescu/"},"url":"https://julien-ser.github.io/JulienSerbanescu/log/2026-12-20-cant-tell/"}</script></head>
+<body><main><nav><a href="https://julien-ser.github.io/JulienSerbanescu/">Julien Serbanescu</a><a href="https://julien-ser.github.io/JulienSerbanescu/log/">Captain's Log</a></nav>
+<h1>Can't Tell</h1><p class="meta">Stardate 2026.354 · 2026-12-20</p>
+<p>Captain's log, stardate 2026.354.</p>
+<p>A voice note that sounds exactly like your kid, asking for money. A few seconds of their voice is enough to fake one now.</p>
+<p>This month a team published AASIST4, a detector for fake speech. The code and weights were public. To use them, you needed Python, a terminal and an afternoon. Most people who get that voice note have none of those.</p>
+<p>So I built a page. Upload or record a voice note, and it answers in one of three ways: sounds AI, sounds real, or can't tell. It runs on a 2016 mini PC with no graphics card. No sign-up, and the audio is deleted after the check.</p>
+<p><a href="https://is-this-voice-real.vercel.app" rel="noopener noreferrer">Voice Check</a> | <a href="https://github.com/Julien-ser/voice-check" rel="noopener noreferrer">code</a></p>
+<h2>The third answer</h2>
+<p>A detector gives a score. A person wants a verdict. Between those two sits a choice: where do you draw the lines?</p>
+<p>I set them from the paper's own results across 742,754 clips. Above 90% it says AI. Below 10% it says real. Everything between is &quot;can't tell&quot;.</p>
+<p>Then I tested it on 100 clips it had never seen.</p>
+<img src="../img/2026-12-20-cant-tell.png" alt="100 benchmark clips. Original audio: 96 right, 3 can't tell, 1 too short, 0 wrong. Compressed like a voice note: 86 right, 13 can't tell. Compressed like a phone call: 88 right, 11 can't tell. Wrong stays at 0." loading="lazy">
+<p>Compress the audio the way messaging apps do, and the confident answers drop. The wrong ones don't rise. The model loses certainty, and the page says so instead of guessing.</p>
+<p>That matters more than the 96. On the hardest public benchmark, about 1 in 9 real voices still gets flagged as AI. A tool like this should be a hint, never a verdict.</p>
+<p>Captain's log, supplemental. Today I tried it on a YouTube sponsor segment for an AI voice company, dubbed into other languages. The dubbed clip came back AI at 95%. The real voices from the same video came back &quot;can't tell&quot;. None were called fake.</p>
+<p>If someone asks for money, hang up and call them back.</p>
+<p>End log.</p></main></body></html>
