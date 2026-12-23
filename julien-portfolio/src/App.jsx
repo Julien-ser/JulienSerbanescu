@@ -16,6 +16,7 @@ import jusImage from './assets/jus.png';
 import roboticsImage from './assets/robotics.png';
 import AKOImage from './assets/ako.png';
 import zerovramImage from './assets/zerovram.png';
+import voicecheckImage from './assets/voicecheck.png';
 import resqImage from './assets/resq.png';
 import suaveImage from './assets/squave.png';
 import resumeworthyImage from './assets/resumeworthy.png';
@@ -139,6 +140,17 @@ function App() {
 
   // Data arrays (preserved verbatim)
   const projects = [
+    {
+      id: 'voice-check',
+      title: 'Voice Check: Is This Voice Real?',
+      image: voicecheckImage,
+      alt: 'Voice Check results on 100 benchmark clips: 96 right, 0 wrong',
+      summary: 'Free web page that checks whether a voice note is AI-generated, built on the AASIST4 deepfake-speech detector: 96 of 100 benchmark clips right, 0 wrong.',
+      description:
+        'Voice Check turns AASIST4, a speech deepfake detector published in December 2026, into a page anyone can use: upload or record a voice note and get "sounds AI", "sounds real" or "can\'t tell". The 581M-parameter model runs on CPU through ONNX Runtime behind FastAPI, on a 2016 mini PC with no GPU; no sign-up, and audio is deleted after the check. Thresholds come from the paper\'s own results on 742,754 clips (90% or more is AI, 10% or less is real). On 100 unseen benchmark clips it got 96 right, 3 can\'t tell, 1 too short and 0 wrong; compressed like a voice note, can\'t tell rose to 13 while wrong stayed at 0. It caught an ElevenLabs-dubbed sponsor segment at 95% AI. On the hardest public benchmark about 1 in 9 real voices is still flagged, so the page presents a hint, not a verdict.',
+      href: 'https://github.com/Julien-ser/voice-check',
+      demoUrl: 'https://is-this-voice-real.vercel.app/'
+    },
     {
       id: 'resume-worthy',
       title: 'ResumeWorthy',
