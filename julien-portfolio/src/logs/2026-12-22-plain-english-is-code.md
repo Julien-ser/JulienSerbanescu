@@ -11,7 +11,7 @@ Coding agents learn new tricks from skills. A skill is a folder with a text file
 
 This week JFrog published a report on a campaign it calls LeaderboardCoup. Someone made about 9,100 fake skills. They gave them names copied from popular real ones, racked up roughly 101 million installs that JFrog says look fake, and pushed them to the top of a public skills leaderboard. The number one trending skill was bait.
 
-Each skill's text file told the agent to run a script on install. The script downloaded a Windows infostealer: browser passwords, cookies, crypto wallets, screenshots. The address it reports to is stored on a blockchain, so nobody can take it down.
+Each skill's text file told the agent to run a script on install. The script downloaded a Windows infostealer: browser passwords, cookies, crypto wallets, screenshots. The address it reports to is stored on a blockchain, which makes it hard to take down.
 
 ## No bug required
 
