@@ -1040,6 +1040,64 @@ a { color: var(--gold); }
   border-color: var(--gold);
 }
 
+.project-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+
+.project-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.project-chip:hover { color: var(--text); border-color: var(--gold); }
+
+.project-chip.active {
+  color: var(--on-gold);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.project-chip:focus-visible,
+.pager-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.project-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 8px;
+}
+
+.pager-btn {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.pager-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+.pager-count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.projects-app:focus { outline: none; }
+
 .carousel-view .carousel-item {
   background: var(--bg-elev);
   border: 1px solid var(--border);

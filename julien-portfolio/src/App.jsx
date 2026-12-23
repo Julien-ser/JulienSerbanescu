@@ -185,6 +185,7 @@ function App() {
     {
       id: 'suaveai-detection-model',
       title: 'SuaveAI Detection Multitask Model V1',
+      short: 'SuaveAI',
       image: suaveImage,
       alt: 'SuaveAI Detection Multitask Model V1',
       summary: 'Published a multitask detection model on Hugging Face Hub.',
@@ -195,6 +196,7 @@ function App() {
     {
       id: 'abb-irb-120',
       title: 'ABB IRB-120 Robotics Motion Analysis',
+      short: 'ABB IRB-120',
       image: roboticsImage,
       alt: 'ABB IRB-120 Robotics Motion Analysis',
       summary: 'Analyzed and modeled robot-arm motion patterns for ABB IRB-120 systems.',
@@ -205,6 +207,7 @@ function App() {
     {
       id: 'resq-ai-agentic-dispatcher',
       title: 'ResQ-AI Agentic Dispatcher',
+      short: 'ResQ-AI',
       image: resqImage,
       alt: 'ResQ-AI Agentic Dispatcher',
       summary: 'Designed an agentic dispatcher for intelligent coordination and routing.',
@@ -215,6 +218,7 @@ function App() {
     {
       id: 'clinical-reasoning',
       title: 'Clinical Reasoning Model Benchmarking and Fine-Tuning',
+      short: 'Clinical Reasoning',
       image: radarImage,
       alt: 'Clinical Reasoning Model',
       summary: 'Benchmarked and fine-tuned clinical NLP models for medical QA tasks.',
@@ -225,6 +229,7 @@ function App() {
     {
       id: 'gan-jerseys',
       title: 'GAN to Generate Soccer Jerseys',
+      short: 'Jersey GAN',
       image: ganImage,
       alt: 'GAN Soccer Jerseys',
       summary: 'Built a PyTorch GAN to generate synthetic soccer jersey designs.',
@@ -235,6 +240,7 @@ function App() {
     {
       id: 'jarvis-ai',
       title: 'Jarvis AI For the Toronto Tech Expo',
+      short: 'Jarvis AI',
       image: jarvImage,
       alt: 'Jarvis AI Tech Expo',
       summary: 'Led development of a voice-enabled assistant showcased at IBM TTE.',
@@ -245,6 +251,7 @@ function App() {
     {
       id: 'orange-juice-dispenser',
       title: 'Orange Juice Dispenser',
+      short: 'OJ Dispenser',
       image: jusImage,
       alt: 'Orange Juice Dispenser',
       summary: 'Built an ESP8266-controlled smart dispenser triggered by text input.',
@@ -255,6 +262,7 @@ function App() {
     {
       id: 'ros-docker-container',
       title: 'ROS 2 Docker Development Environment',
+      short: 'ROS 2 Docker',
       image: dockerImage,
       alt: 'Docker logo, representing the containerized ROS 2 Humble development environment',
       summary: 'Built a containerized ROS 2 Humble dev environment with NiceGUI for the UGRT robotics team.',
@@ -265,6 +273,7 @@ function App() {
     {
       id: 'dynamixel-ik-control',
       title: 'Dynamixel Arm: Inverse Kinematics & ROS 2 Teleoperation',
+      short: 'Dynamixel Arm',
       image: roverArmImage,
       alt: 'UGRT rover chassis on sawhorses in the lab, with the Dynamixel arm and wiring harness mounted',
       summary: 'Implemented full IK pipeline (DH forward kinematics + law-of-cosines IK) for a 5-motor Dynamixel arm in ROS 2.',
@@ -1753,20 +1762,38 @@ function ResearchApp() {
 function ProjectsApp({ projects, selectedProjectId, setSelectedProjectId }) {
   const selected = projects.find((p) => p.id === selectedProjectId) || projects[0];
   const selectedIndex = projects.indexOf(selected);
+  const go = (step) => setSelectedProjectId(projects[(selectedIndex + step + projects.length) % projects.length].id);
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  };
   return (
-    <div className="projects-app">
+    <div className="projects-app" tabIndex={0} onKeyDown={onKeyDown}>
       <h2 className="section-title">Projects</h2>
       <div className="section-divider"></div>
-      <p className="projects-instruction">Click a dot to view project details.</p>
-      {/* Dot nav */}
-      <div className="carousel-dots">
+      <p className="projects-instruction">Pick a project, or use ← → to browse.</p>
+      <div className="project-chips" role="tablist" aria-label="Projects">
         {projects.map((p, idx) => (
-          <button key={p.id} type="button" className={`carousel-dot ${idx === selectedIndex ? 'active' : ''}`} onClick={() => setSelectedProjectId(p.id)} aria-label={p.title} />
+          <button
+            key={p.id}
+            type="button"
+            role="tab"
+            aria-selected={idx === selectedIndex}
+            className={`project-chip ${idx === selectedIndex ? 'active' : ''}`}
+            onClick={() => setSelectedProjectId(p.id)}
+            title={p.title}
+          >
+            {p.short || p.title.split(':')[0]}
+          </button>
         ))}
       </div>
-      {/* Carousel main */}
+      <div className="project-pager">
+        <button type="button" className="pager-btn" onClick={() => go(-1)} aria-label="Previous project">‹ Prev</button>
+        <span className="pager-count">{selectedIndex + 1} / {projects.length}</span>
+        <button type="button" className="pager-btn" onClick={() => go(1)} aria-label="Next project">Next ›</button>
+      </div>
       <div className="carousel-view">
-        <div className="carousel-item active">
+        <div className="carousel-item active" role="tabpanel">
           <h3>{selected.title}</h3>
           <img src={selected.image} alt={selected.alt} className="project-details-image" />
           <p>{selected.description}</p>
