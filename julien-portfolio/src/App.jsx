@@ -1405,7 +1405,7 @@ const PAPERS = [
 ];
 
 const WORK = [
-  { role: 'Cloud Engineer and Administrator', org: 'Co-operators', when: 'Jan 2026 to now' },
+  { role: 'Cloud Engineer and Administrator', org: 'Co-operators', when: 'Jan 2026 to Dec 2026' },
   { role: 'Research Assistant, Cyber Science Lab', org: 'University of Guelph', when: 'May 2025 to now' },
   { role: 'NSERC USRA research intern (twice)', org: 'University of Guelph', when: '2024 and 2025' },
 ];
