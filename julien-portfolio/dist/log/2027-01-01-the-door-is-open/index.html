@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Door Is Open · Captain's Log · Julien Serbanescu</title><meta name="description" content="New year, first product with a price tag. ResumeWorthy is live on AWS with real payments, and most of the work was fixing things I didn't expect to break.">
+<link rel="canonical" href="https://julien-ser.github.io/JulienSerbanescu/log/2027-01-01-the-door-is-open/"><link rel="icon" type="image/svg+xml" href="https://julien-ser.github.io/JulienSerbanescu/favicon.svg">
+<meta property="og:type" content="article"><meta property="og:url" content="https://julien-ser.github.io/JulienSerbanescu/log/2027-01-01-the-door-is-open/"><meta property="og:title" content="The Door Is Open · Captain's Log · Julien Serbanescu">
+<meta property="og:description" content="New year, first product with a price tag. ResumeWorthy is live on AWS with real payments, and most of the work was fixing things I didn't expect to break."><meta property="og:image" content="https://julien-ser.github.io/JulienSerbanescu/og-image.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=Space+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:dark}body{margin:0;background:#121715;color:#e8ebe5;font:17px/1.7 'IBM Plex Sans',system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}a{color:#e3bd6a}nav{font:13px 'Space Mono',monospace;display:flex;gap:18px;flex-wrap:wrap}
+h1{font:700 clamp(2rem,6vw,2.8rem)/1.1 'Chakra Petch',sans-serif;margin:28px 0 8px}h2{font:600 1.35rem 'Chakra Petch',sans-serif;margin:36px 0 8px}
+.meta{font:13px 'Space Mono',monospace;color:#b59a5c}img{max-width:100%;border-radius:4px}code,pre{font-family:'Space Mono',monospace;font-size:.85em;background:#0d100f;border-radius:3px}
+code{padding:1px 5px}pre{padding:14px;overflow:auto;white-space:pre-wrap}li{margin:6px 0}.list li{list-style:none;margin:0 0 22px}.list{padding:0}.list p{margin:4px 0;color:#c9cec9}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"The Door Is Open","datePublished":"2027-01-01","description":"New year, first product with a price tag. ResumeWorthy is live on AWS with real payments, and most of the work was fixing things I didn't expect to break.","author":{"@type":"Person","name":"Julien Serbanescu","url":"https://julien-ser.github.io/JulienSerbanescu/"},"url":"https://julien-ser.github.io/JulienSerbanescu/log/2027-01-01-the-door-is-open/"}</script></head>
+<body><main><nav><a href="https://julien-ser.github.io/JulienSerbanescu/">Julien Serbanescu</a><a href="https://julien-ser.github.io/JulienSerbanescu/log/">Captain's Log</a></nav>
+<h1>The Door Is Open</h1><p class="meta">Stardate 2027.001 · 2027-01-01</p>
+<p>Captain's log, stardate 2027.001.</p>
+<p>New year. I spent it shipping. ResumeWorthy is live: a job-search app that tailors your resume and cover letter to a specific job, finds openings, and finds recruiters. It has a price now. Twelve dollars a month, three free tailors first.</p>
+<p>I had built it months ago. Making it work for strangers took the last two days.</p>
+<h2>What broke</h2>
+<ul><li><strong>The free models disappeared.</strong> Five of the seven models my code named had been retired. Every request failed. Now the app asks which models exist right now, and falls back to a cheap paid one. A tailor went from over a minute to under three seconds, for a fraction of a cent.</li><li><strong>The model made things up.</strong> Asked to improve a bullet, it added numbers I never earned. That is the worst thing a resume tool can do. It now has one rule above the rest: never add a fact that is not in the original.</li><li><strong>The server sleeps.</strong> On AWS Lambda the first visitor after a quiet hour waits about twenty seconds. So the page now says so, instead of looking broken.</li><li><strong>One page means one page.</strong> The PDF renderer tightens the layout until the resume fits, and checks the page count before it hands it over.</li></ul>
+<h2>What I'm keeping</h2>
+<ul><li>A demo works for you. A product has to work for someone who has never met you.</li><li>Every number in a bullet needs an owner.</li><li>Test the payment with a fake card, then with a real one.</li></ul>
+<p>Captain's log, supplemental. The first test payment went through at night. Nothing happened except a line in a log that said 200. That was enough.</p>
+<p>End log.</p></main></body></html>
