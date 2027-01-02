@@ -156,9 +156,9 @@ function App() {
       title: 'ResumeWorthy',
       image: resumeworthyImage,
       alt: 'ResumeWorthy',
-      summary: 'AI-powered platform to find jobs, tailor resumes/cover letters, and discover recruiters using Agents and LangChain.',
+      summary: 'A live, paid AI job-search app on AWS: finds openings, tailors a one-page resume and cover letter to each job, and finds recruiters. Stripe subscriptions, launched January 2027.',
       description:
-        'ResumeWorthy is a job search tool built on LangChain agents. It finds openings, writes a tailored resume and cover letter for each one, and looks up recruiters to contact.',
+        'ResumeWorthy is a job search app I built and launched in January 2027, with Stripe subscriptions ($12 CAD a month, free tier of 3 tailors). It searches public postings and scores each one against your resume, rewrites your resume bullets for a specific job without inventing experience, renders a one-page LaTeX PDF and a cover letter, and finds recruiters to contact. The FastAPI backend runs as a container image on AWS Lambda (Function URL with response streaming, ECR, IAM, CloudWatch) in ca-central-1; the Next.js frontend is on Vercel, with Clerk sign-in and Supabase Postgres. The LLM layer discovers currently available free models at runtime and falls back to a cheap paid model, which cut a tailoring run from 16 to 81 seconds down to 2.5.',
       href: 'https://github.com/Julien-ser/ResumeWorthy',
       demoUrl: 'https://resume-worthy.vercel.app/'
     },
